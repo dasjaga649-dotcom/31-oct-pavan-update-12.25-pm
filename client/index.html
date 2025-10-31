@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pavan</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lottie player -->
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <!-- Markdown renderer (marked) and sanitizer (DOMPurify) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
+  <style>
+    /* Set font to Inter (Tailwind default) and ensure full height */
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background-color: #ffffff;
+      /* Page background image */
+      background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url('https://cdn.builder.io/api/v1/image/assets%2F779fae0fa7f6427f8dcb58b436257932%2Fbeb5dd03df304d3fa00e8594b7605231?format=webp&width=1600');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* Custom scrollbar for chat history */
+    #chat-history::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #chat-history::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      /* Slate-300 */
+      border-radius: 3px;
+    }
+
+    #chat-history::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+
+    /* Main transition class for dynamic changes - Unified to 300ms */
+    .transition-transform-layout {
+      transition: max-width 0.3s ease-in-out, height 0.3s ease-in-out, box-shadow 0.3s ease-in-out, opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+    }
+
+    /* Typing dots animation */
+    .typing-dots { display: inline-flex; gap: 8px; align-items: center; height: 24px; }
+    .typing-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; opacity: 0.5; animation: typing-bounce 1s infinite ease-in-out; }
+    .typing-dots .dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing-bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+      40% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* Consistent GIF sizing for chat */
+    .chat-gif-wrap { background: transparent; padding: 8px; border-radius: 12px; max-width: 95%; }
+    img[data-chat-gif] { width: 100% !important; max-width: 720px !important; height: 280px !important; object-fit: contain !important; border-radius: 12px !important; display: block !important; background: #f8fafc; }
+
+    /* Gradient for Pavan heading */
+    .gradient-pavan {
+      background: linear-gradient(90deg, #1192EE 10%, #FF9D00 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+      text-transform: uppercase;
+    }
+
+    /* Typing GIF styling */
+    .typing-gif {
+      -webkit-user-select: none;
+      user-select: none;
+      image-rendering: auto;
+      box-shadow: 0 6px 18px rgba(16,24,40,0.08);
+      background: rgba(255,255,255,0.6);
+      padding: 8px;
+    }
+  </style>
+</head>
+
+<body class="p-0">
+
+  <!-- Fixed Navigation Bar (Always visible at the top) -->
+  <nav class="fixed top-0 left-0 w-full bg-white bg-opacity-90 backdrop-blur-sm shadow-md py-4 z-10">
+    <div class="flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-8">
+      <!-- Left: Brand Name -->
+      <h1 class="text-xl sm:text-2xl font-extrabold text-blue-800">Hutech Visa Assistance</h1>
+      <!-- Right: Navigation Links -->
+      <div class="space-x-4 text-gray-700 font-medium text-sm sm:text-base">
+        <a href="#" class="hover:text-blue-600 transition duration-150">Home</a>
+        <a href="#" class="hover:text-blue-600 transition duration-150">Contact Us</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Wrapper (Now the primary Flex container) -->
+  <div id="main-content-area"
+    class="relative flex w-full max-w-8xl mx-auto items-center min-h-screen pt-24 pb-4 px-4 sm:px-8 transition-all duration-300 justify-between">
+
+    <!-- LEFT SIDE INFO PANEL -->
+    <div id="info-panel"
+      class="w-full max-w-2xl p-8 space-y-8 hidden md:block opacity-100 transition-transform-layout transform translate-x-0">
+      <h2 class="text-6xl font-extrabold leading-tight">
+        <span class="gradient-pavan">Pavan</span> — <span class="text-gray-800">Your Intelligent Visa AI Assistant 🤖</span>
+      </h2>
+      <p class="text-lg text-gray-600 leading-relaxed pt-2">
+        Pavan is your smart visa companion, designed to make every step of your visa journey faster, simpler, and stress-free. Whether you're applying for tourism, work, or study, Pavan provides instant guidance and personalized support — anytime, anywhere.
+      </p>
+      <div class="text-gray-700 pt-4">
+        <h3 class="text-lg font-semibold mb-2">Key Features:</h3>
+        <ul class="list-disc list-inside space-y-1 text-base">
+          <li>🌍 Visa guidance for all destinations</li>
+          <li>🧾 Step-by-step document assistance</li>
+          <li>⚡ Instant answers to your visa queries</li>
+          <li>📅 Personalized timelines and reminders</li>
+          <li>🔒 Secure and confidential conversations</li>
+          <li>💬 24/7 AI-powered chat support</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right Side Chat Interface Container -->
+    <div id="mobile-screen"
+      class="absolute right-6 top-28 w-full max-w-sm h-[80vh] min-h-[600px] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden transition-transform-layout">
+
+      <!-- Header -->
+      <header class="p-4 flex items-center justify-between shadow-md rounded-t-3xl" style="background-color: #f9fbfa; color: #111827;">
+        <!-- Title and Status Group -->
+        <div class="flex items-center space-x-3">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+          <!-- Stacked Title and Status -->
+          <div class="flex flex-col items-start">
+            <h1 class="text-xl font-bold leading-none">Pavan</h1>
+            <!-- Online Indicator with Text -->
+            <div class="flex items-center space-x-1 text-sm text-green-300">
+              <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span>online</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Right Controls -->
+        <div class="flex items-center space-x-2">
+          <!-- View Toggle Button -->
+          <button id="view-toggle" class="p-1 rounded-full hover:bg-gray-100 transition duration-150"
+            title="Toggle Desktop View">
+            <i data-lucide="monitor" class="w-5 h-5"></i>
+          </button>
+          <!-- More (three-dots) with dropdown -->
+          <div class="relative">
+            <button id="more-menu-button" class="p-1 rounded-full hover:bg-gray-100 transition duration-150" title="More options" aria-haspopup="menu" aria-expanded="false">
+              <i data-lucide="more-vertical" class="w-5 h-5"></i>
+            </button>
+            <div id="more-menu" role="menu" aria-label="Chat menu" class="hidden absolute right-0 mt-2 w-52 bg-white text-gray-800 rounded-md shadow-lg border border-gray-200 z-50">
+              <button id="restart-conversation" role="menuitem" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
+                Restart Conversation
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Chat History Area -->
+      <main id="chat-history" class="relative flex-grow p-4 space-y-4 overflow-y-auto">
+        <!-- Typing / searching animation overlay (hidden by default) -->
+
+        <!-- AI Welcome Message -->
+        <div class="flex justify-start">
+          <div class="bg-blue-100 text-blue-900 p-3 rounded-xl rounded-tl-none max-w-[85%] shadow-sm">
+            <p class="font-semibold text-sm">Hello! I'm your Visa AI Agent. I can guide you through the application
+              process and answer your immigration questions. How can I assist you today?</p>
+            <span class="text-xs text-blue-500 block text-right mt-1">10:00 AM</span>
+          </div>
+        </div>
+
+
+      </main>
+
+
+      <!-- Input Area -->
+      <div class="p-4 border-t border-gray-200 bg-gray-50">
+        <div class="flex items-center">
+          <div class="relative flex-grow">
+            <input id="user-input" type="text" placeholder="Ask your question or type a document name..."
+              class="w-full pr-12 p-3 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 shadow-inner text-sm" />
+
+            <button onclick="window._allowSend = true; sendMessage()" id="send-button" title="Send"
+              class="absolute right-2 top-1/2 -translate-y-1/2 bg-blue-600 text-white h-9 w-9 flex items-center justify-center rounded-full hover:bg-blue-700 transition duration-150 shadow-md">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Defensive init for Lucide (may fail if offline)
+      try {
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      } catch (err) {
+        console.warn('Lucide init failed', err);
+      }
+
+      // Query DOM elements after script runs; guard against missing elements
+      const chatHistory = document.getElementById('chat-history');
+      const userInput = document.getElementById('user-input');
+      const mobileScreen = document.getElementById('mobile-screen');
+      const viewToggleButton = document.getElementById('view-toggle');
+      const infoPanel = document.getElementById('info-panel');
+      const mainContentArea = document.getElementById('main-content-area');
+
+      // Persist a user id in localStorage so backend can keep history per-browser
+      let userId = null;
+      try {
+        userId = localStorage.getItem('hutech_user_id');
+        if (!userId && window.crypto && crypto.randomUUID) {
+          userId = crypto.randomUUID();
+          localStorage.setItem('hutech_user_id', userId);
+        }
+        if (!userId) {
+          // fallback simple id
+          userId = 'hutech_' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem('hutech_user_id', userId);
+        }
+      } catch (e) {
+        console.warn('Could not access localStorage, falling back to session id');
+        userId = 'hutech_' + Math.random().toString(36).slice(2, 10);
+      }
+
+      const transitionDuration = 300;
+
+      // GIFs to cycle after each bot reply
+      const replyGifs = [
+        "https://cdn.builder.io/o/assets%2Fbc8952fe99244d4782d55186f0b40f4f%2Fd7b5f3219569402787bb2a297e2ec656?alt=media&token=57843bac-dfbe-4c35-86fa-41e38ec8626e&apiKey=bc8952fe99244d4782d55186f0b40f4f",
+        "https://cdn.builder.io/o/assets%2Fbc8952fe99244d4782d55186f0b40f4f%2Fe257eeab0fee415a80936c415d8cd619?alt=media&token=868a7ea9-f9b8-45e3-be72-2d21f1bc9686&apiKey=bc8952fe99244d4782d55186f0b40f4f",
+        "https://cdn.builder.io/o/assets%2Fbc8952fe99244d4782d55186f0b40f4f%2F9eacf5e585604e5dbc9b80a03159aa34?alt=media&token=08e0d505-c75d-4270-bbd4-1ee33760ce1a&apiKey=bc8952fe99244d4782d55186f0b40f4f",
+        "https://cdn.builder.io/o/assets%2Fbc8952fe99244d4782d55186f0b40f4f%2F3da6dbb552514497b4b55cddd2d4ae38?alt=media&token=cd8c05c1-c7e9-4ced-974a-cac0923c5741&apiKey=bc8952fe99244d4782d55186f0b40f4f",
+        "https://cdn.builder.io/o/assets%2Fbc8952fe99244d4782d55186f0b40f4f%2F8c6e342722bf4ccd9b73f66aadbd7e8f?alt=media&token=05b16870-ae82-4939-928d-3fc6945ee7da&apiKey=bc8952fe99244d4782d55186f0b40f4f",
+        "https://cdn.builder.io/o/assets%2Fbc8952fe99244d4782d55186f0b40f4f%2F83be81309f1847f8acc2f0e7ac5d86c1?alt=media&token=b379a8e0-a7e5-4c02-9cae-074c120e5ee5&apiKey=bc8952fe99244d4782d55186f0b40f4f",
+        "https://cdn.builder.io/o/assets%2Fbc8952fe99244d4782d55186f0b40f4f%2F32381b503c1d474abaed9c03b907bede?alt=media&token=9d48cbaa-1bde-4c1b-b18b-ce0f40ff9df7&apiKey=bc8952fe99244d4782d55186f0b40f4f"
+      ];
+      let replyGifIndex = 0;
+
+      // Welcome gifs that cycle for the initial/welcome AI messages
+      const welcomeGifs = [
+        "https://cdn.builder.io/o/assets%2F515b6d60f3334dc7bb8d00c435332e36%2F31629d8ba85e4daba8071fac61534aac?alt=media&token=9da69630-86d0-48aa-ac19-6126b252c021&apiKey=515b6d60f3334dc7bb8d00c435332e36",
+        "https://cdn.builder.io/o/assets%2F515b6d60f3334dc7bb8d00c435332e36%2Fefe07031e0134787baa973856447123e?alt=media&token=49ddacbc-0325-4ca7-baaa-ca84cbb9030a&apiKey=515b6d60f3334dc7bb8d00c435332e36"
+      ];
+
+      function appendReplyGif() {
+        if (!chatHistory || replyGifs.length === 0) return;
+        const url = replyGifs[replyGifIndex];
+        replyGifIndex = (replyGifIndex + 1) % replyGifs.length;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-center';
+        wrap.innerHTML = `
+          <div class="chat-gif-wrap flex justify-center mx-auto p-2">
+            <img data-chat-gif src="${url}" alt="visa/travel gif" class="mx-auto" style="max-width:360px; width:100%; height:auto; display:block;" />
+          </div>
+        `;
+        chatHistory.appendChild(wrap);
+      }
+
+      function appendWelcomeGif() {
+        if (!chatHistory || welcomeGifs.length === 0) return;
+        try {
+          let idx = parseInt(localStorage.getItem('welcome_gif_idx') || '0', 10);
+          idx = idx % welcomeGifs.length;
+          const url = welcomeGifs[idx];
+          // increment for next load
+          localStorage.setItem('welcome_gif_idx', String((idx + 1) % welcomeGifs.length));
+
+          const wrap = document.createElement('div');
+          wrap.className = 'flex justify-center';
+          wrap.innerHTML = `
+            <div class="chat-gif-wrap flex justify-center mx-auto p-2">
+              <img data-welcome-gif src="${url}" alt="welcome gif" class="mx-auto" style="max-width:360px; width:100%; height:auto; display:block;" />
+            </div>
+          `;
+          chatHistory.appendChild(wrap);
+        } catch (e) {
+          console.warn('Failed to append welcome gif', e);
+        }
+      }
+
+      function toggleView() {
+        if (!mobileScreen) return;
+        const isSplitView = mobileScreen.classList.contains('max-w-sm');
+
+        if (isSplitView) {
+          if (infoPanel) infoPanel.classList.add('opacity-0', 'translate-x-[-100%]');
+
+          setTimeout(() => {
+            if (infoPanel) {
+              infoPanel.classList.add('hidden');
+              infoPanel.classList.remove('md:block');
+            }
+
+            // enlarge and center the fixed chat panel
+            mobileScreen.classList.remove('max-w-sm', 'shadow-2xl');
+            mobileScreen.classList.add('max-w-4xl', 'shadow-xl');
+
+            // position center on viewport
+            mobileScreen.style.right = 'auto';
+            mobileScreen.style.left = '50%';
+            mobileScreen.style.transform = 'translateX(-50%)';
+
+            if (viewToggleButton) {
+              viewToggleButton.innerHTML = '<i data-lucide="smartphone" class="w-5 h-5"></i>';
+              viewToggleButton.title = 'Toggle Split View';
+            }
+            try { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); } catch (e) { }
+
+            setTimeout(scrollToBottom, transitionDuration);
+          }, transitionDuration);
+        } else {
+          // collapse: restore to right side fixed card
+          mobileScreen.classList.remove('max-w-4xl', 'shadow-xl');
+          mobileScreen.classList.add('max-w-sm', 'shadow-2xl');
+
+          // reset positioning to right edge
+          mobileScreen.style.left = '';
+          mobileScreen.style.transform = '';
+          mobileScreen.style.right = '6px';
+
+          if (infoPanel) {
+            infoPanel.classList.remove('hidden', 'opacity-0', 'translate-x-[-100%]');
+            infoPanel.classList.add('md:block');
+          }
+
+          setTimeout(() => {
+            if (viewToggleButton) {
+              viewToggleButton.innerHTML = '<i data-lucide="monitor" class="w-5 h-5"></i>';
+              viewToggleButton.title = 'Toggle Expanded View';
+            }
+            try { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); } catch (e) { }
+            scrollToBottom();
+          }, transitionDuration);
+        }
+      }
+
+      function createUserMessage(text) {
+        const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="flex justify-end">
+            <div class="p-3 rounded-xl rounded-br-none max-w-[85%] shadow-md" style="background:#faefdc;color:#1f2937;">
+              <p class="text-sm">${text}</p>
+              <span class="text-xs text-blue-200 block text-right mt-1">${time}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function generateMockResponse(input) {
+        const lowerInput = input.toLowerCase();
+
+        if (lowerInput.includes('fee') || lowerInput.includes('cost')) {
+          return "The current B-2 visa application fee (MRV fee) is $185. Please check the official embassy website for any recent changes.";
+        }
+        if (lowerInput.includes('interview') || lowerInput.includes('appointment')) {
+          return "Interview scheduling varies greatly by country. We recommend checking the availability on the official consulate website and booking as soon as your DS-160 is complete.";
+        }
+        if (lowerInput.includes('document')) {
+          return "To upload documents, please use the paperclip icon next to the text box. If you're referring to a list of required documents, please specify the visa type.";
+        }
+        if (lowerInput.includes('thank') || lowerInput.includes('bye')) {
+          return "You're welcome! Feel free to ask if you have any other questions about your application.";
+        }
+        return "That's a great question! I've logged your query. To provide the most accurate advice, I need to know your destination country and your specific visa category (e.g., student, work, tourist).";
+      }
+
+      function scrollToBottom() {
+        if (!chatHistory) return;
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+      }
+
+      // Typing overlay removed: no-op controller to avoid global overlay interfering with React UI
+      const typingContainer = null;
+      function showTypingAnimation() { /* no-op: controlled by React components */ }
+      function hideTypingAnimation() { /* no-op: controlled by React components */ }
+
+
+      async function sendMessage() {
+        // Only allow sending when explicitly triggered by Enter key or Send button.
+        if (!window._allowSend) {
+          console.debug('sendMessage blocked: not explicitly triggered');
+          return;
+        }
+        // Reset allow flag immediately to avoid accidental repeats
+        window._allowSend = false;
+
+        if (!chatHistory || !userInput) {
+          console.warn('Chat elements missing, cannot send message');
+          return;
+        }
+
+        const text = userInput.value.trim();
+        if (text === "") return;
+
+        // show user message immediately
+        chatHistory.innerHTML += createUserMessage(text);
+        userInput.value = '';
+        scrollToBottom();
+
+        // Insert the typing GIF as a left-aligned inline element in the chat flow
+        const typingId = 'typing-gif-overlay';
+        // remove existing if present
+        const prev = document.getElementById(typingId);
+        if (prev) {
+          prev.remove();
+          if (window._typingScrollIntervalId) {
+            clearInterval(window._typingScrollIntervalId);
+            delete window._typingScrollIntervalId;
+          }
+        }
+
+        const typingEl = document.createElement('div');
+        typingEl.id = typingId;
+        // make it part of the chat flow and left-aligned like AI messages
+        typingEl.className = 'flex justify-start';
+        typingEl.innerHTML = `
+          <div style="padding-left:12px; display:flex; align-items:center;">
+            <div id="typing-lottie-wrapper" style="width:200px;max-width:70vw;height:auto;display:block;border-radius:8px;"></div>
+          </div>
+        `;
+
+        // Load Lottie animation
+        setTimeout(function () {
+          try {
+            if (false) {
+              window.lottie.loadAnimation({
+                container: document.getElementById('typing-lottie'),
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                animationData: { "nm": "Comp 1", "ddd": 0, "h": 1080, "w": 1920, "meta": { "g": "@lottiefiles/toolkit-js 0.33.2" }, "layers": [{ "ty": 0, "nm": "Invoice 1", "sr": 1, "st": 0, "op": 240, "ip": 0, "hd": false, "ddd": 0, "bm": 0, "hasMask": false, "ao": 0, "ks": { "a": { "a": 0, "k": [960, 540, 0], "ix": 1 }, "s": { "a": 0, "k": [100, 100, 100], "ix": 6 }, "sk": { "a": 0, "k": 0 }, "p": { "a": 1, "k": [{ "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1117, 537, 0], "t": 2, "ti": [0, 0, 0], "to": [0, -20.167, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1117, 416, 0], "t": 22, "ti": [0, -20.167, 0], "to": [0, 0, 0] }, { "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1117, 537, 0], "t": 42, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1117, 537, 0], "t": 62, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "s": [1117, 537, 0], "t": 82 }], "ix": 2 }, "r": { "a": 0, "k": 0, "ix": 10 }, "sa": { "a": 0, "k": 0 }, "o": { "a": 0, "k": 100, "ix": 11 } }, "ef": [], "w": 1920, "h": 1080, "refId": "comp_0", "ind": 1 }, { "ty": 0, "nm": "Invoice 2", "sr": 1, "st": 0, "op": 240, "ip": 0, "hd": false, "ddd": 0, "bm": 0, "hasMask": false, "ao": 0, "ks": { "a": { "a": 0, "k": [960, 540, 0], "ix": 1 }, "s": { "a": 1, "k": [{ "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [100, 100, 100], "t": 122 }, { "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [110, 110.00000000000001, 100], "t": 142 }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [110, 110.00000000000001, 100], "t": 182 }, { "s": [100, 100, 100], "t": 202 }], "ix": 6 }, "sk": { "a": 0, "k": 0 }, "p": { "a": 1, "k": [{ "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1175, 496.99999999999994, 0], "t": 2, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1175, 496.99999999999994, 0], "t": 22, "ti": [0, 0, 0], "to": [0, -15.833, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1175, 401.99999999999994, 0], "t": 42, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1175, 496.99999999999994, 0], "t": 62, "ti": [0, 15.833, 0], "to": [0, 0, 0] }, { "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1175, 401.99999999999994, 0], "t": 82, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1175, 401.99999999999994, 0], "t": 102, "ti": [-78, 0, 0], "to": [78, 0, 0] }, { "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1643, 401.99999999999994, 0], "t": 122, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1643, 401.99999999999994, 0], "t": 202, "ti": [78, 0, 0], "to": [-78, 0, 0] }, { "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1175, 401.99999999999994, 0], "t": 220, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0, "y": 1 }, "s": [1175, 401.99999999999994, 0], "t": 230, "ti": [0, -15.833, 0], "to": [0, 15.833, 0] }, { "s": [1175, 497, 0], "t": 241 }], "ix": 2 }, "r": { "a": 1, "k": [{ "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.214, "y": 1 }, "s": [0], "t": 93 }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.581, "y": 1 }, "s": [6], "t": 112 }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0, "y": 1 }, "s": [6], "t": 212 }, { "s": [0], "t": 232 }], "ix": 10 }, "sa": { "a": 0, "k": 0 }, "o": { "a": 0, "k": 100, "ix": 11 } }, "ef": [], "w": 1920, "h": 1080, "refId": "comp_1", "ind": 2 }, { "ty": 0, "nm": "Invoice 3", "sr": 1, "st": 0, "op": 240, "ip": 0, "hd": false, "ddd": 0, "bm": 0, "hasMask": false, "ao": 0, "ks": { "a": { "a": 0, "k": [960, 540, 0], "ix": 1 }, "s": { "a": 0, "k": [100, 100, 100], "ix": 6 }, "sk": { "a": 0, "k": 0 }, "p": { "a": 1, "k": [{ "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1233.9999999999998, 455, 0], "t": 2, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.167, "y": 0.167 }, "i": { "x": 0.833, "y": 0.833 }, "s": [1233.9999999999998, 455, 0], "t": 22, "ti": [0, 0, 0], "to": [0, 0, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1233.9999999999998, 455, 0], "t": 42, "ti": [0, 0, 0], "to": [0, -17, 0] }, { "o": { "x": 0.333, "y": 0 }, "i": { "x": 0.237, "y": 1 }, "s": [1233.9999999999998, 353, 0], "t": 62, "ti": [0, -17, 0], "to": [0, 0, 0] }, { "s": [1234, 455, 0], "t": 82 }], "ix": 2 }, "r": { "a": 0, "k": 0, "ix": 10 }, "sa": { "a": 0, "k": 0 }, "o": { "a": 0, "k": 100, "ix": 11 } }, "ef": [], "w": 1920, "h": 1080, "refId": "comp_2", "ind": 3 }], "v": "5.6.1", "fr": 60, "op": 240, "ip": 0, "assets": [] }
+              });
+            }
+          } catch (e) {
+            // Prevent runtime error from breaking chat UI
+            console.error('Lottie typing animation error:', e);
+          }
+        }, 0);
+
+        // Append typing animation inside chat history so it stays within the chat box
+        if (chatHistory) {
+          chatHistory.appendChild(typingEl);
+        } else if (mobileScreen) {
+          mobileScreen.appendChild(typingEl);
+        } else {
+          const infoPanelEl = document.getElementById('info-panel');
+          if (infoPanelEl) infoPanelEl.appendChild(typingEl);
+        }
+        // After appending typing element, try loading animation into wrapper (safe)
+        try {
+          const wrapper = document.getElementById('typing-lottie-wrapper');
+          if (wrapper) {
+            fetch('/typing-animation.json', { cache: 'no-store' }).then((r) => {
+              if (!r.ok) throw new Error('no-anim');
+              const lp = document.createElement('lottie-player');
+              lp.setAttribute('src', '/typing-animation.json');
+              lp.setAttribute('background', 'transparent');
+              lp.setAttribute('speed', '1');
+              lp.setAttribute('loop', '');
+              lp.setAttribute('autoplay', '');
+              lp.style.width = '200px';
+              lp.style.maxWidth = '70vw';
+              lp.style.height = 'auto';
+              lp.style.display = 'block';
+              lp.style.borderRadius = '8px';
+              wrapper.appendChild(lp);
+            }).catch(() => {
+              const dots = document.createElement('div');
+              dots.className = 'typing-dots';
+              dots.style.height = '36px';
+              dots.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+              const wrapper2 = document.getElementById('typing-lottie-wrapper');
+              if (wrapper2) wrapper2.appendChild(dots);
+            });
+          }
+        } catch (e) { console.error('safe lottie load failed', e); }
+
+        // Auto-scroll chat area while typing animation is visible
+        if (!window._typingScrollIntervalId) {
+          window._typingScrollIntervalId = setInterval(scrollToBottom, 250);
+        }
+        scrollToBottom();
+
+        // Call backend API
+        try {
+          const res = await fetch('/api/visa/chat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-user-id': userId || 'global_visa_user_session_1'
+            },
+            body: JSON.stringify({ userMessage: text }),
+          });
+
+          if (!res.ok) {
+            const txt = await res.text().catch(() => '');
+            console.error('API error', res.status, txt);
+            // fallback to mock response
+            const fallback = generateMockResponse(text);
+            appendAIMessage(fallback);
+            return;
+          }
+
+          const payload = await res.json().catch(() => null);
+          const reply = payload?.reply ?? payload?.message ?? payload?.result ?? null;
+
+          if (reply) {
+            appendAIMessage(reply);
+          } else {
+            // fallback
+            appendAIMessage('Sorry, I could not generate a response.');
+          }
+        } catch (err) {
+          console.error('Network or server error:', err);
+          appendAIMessage(generateMockResponse(text));
+        } finally {
+          // remove typing indicator (GIF) if present
+          try {
+            const t = document.getElementById('typing-gif-overlay');
+            if (t) t.remove();
+            if (window._typingScrollIntervalId) {
+              clearInterval(window._typingScrollIntervalId);
+              delete window._typingScrollIntervalId;
+            }
+          } catch (e) { /* ignore */ }
+          scrollToBottom();
+        }
+      }
+
+
+      function appendAIMessage(messageText) {
+        if (!chatHistory) return;
+        const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        let htmlContent = '';
+        try {
+          if (window.marked && window.DOMPurify) {
+            htmlContent = DOMPurify.sanitize(marked.parse(String(messageText || '')));
+          } else if (window.marked) {
+            htmlContent = marked.parse(String(messageText || ''));
+          } else {
+            // Fallback: escape HTML
+            htmlContent = String(messageText).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+            htmlContent = '<p class="text-sm">' + htmlContent + '</p>';
+          }
+        } catch (err) {
+          console.warn('Markdown parse failed', err);
+          htmlContent = '<p class="text-sm">' + String(messageText) + '</p>';
+        }
+
+        const aiMessageHtml = `
+        <div class="flex justify-start">
+          <div class="bg-blue-100 text-blue-900 p-3 rounded-xl rounded-tl-none max-w-[85%] shadow-sm prose prose-sm" data-testid="ai-message">
+            ${htmlContent}
+            <span class="text-xs text-blue-500 block text-right mt-1">${time}</span>
+          </div>
+        </div>
+      `;
+        chatHistory.innerHTML += aiMessageHtml;
+        // If this is a welcome/intro message, show the welcome gif (cycles between two gifs), otherwise normal reply gifs
+        const isWelcome = /Conversation restarted|Hello! I'm your Visa AI Agent/i.test(messageText);
+        if (isWelcome) {
+          appendWelcomeGif();
+        } else {
+          appendReplyGif();
+        }
+        scrollToBottom();
+      }
+
+      // Expose sendMessage globally so inline onclick works
+      window.sendMessage = sendMessage;
+
+      // Function to render a stored chat message object from backend
+      function renderStoredMessage(msg) {
+        if (!msg) return;
+        // msg has: id, userId, message, response, isUser, timestamp
+        if (msg.isUser) {
+          chatHistory.innerHTML += createUserMessage(msg.message || '');
+        } else {
+          const text = msg.message ?? msg.response ?? '';
+          appendAIMessage(text);
+        }
+      }
+
+      async function loadHistory() {
+        if (!chatHistory || !userId) return;
+        try {
+          const res = await fetch(`/api/visa/history/${encodeURIComponent(userId)}`);
+          if (!res.ok) return;
+          const payload = await res.json().catch(() => null);
+          const messages = payload?.messages || payload || [];
+          if (Array.isArray(messages)) {
+            // sort by timestamp if present
+            messages.sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+            messages.forEach((m) => renderStoredMessage(m));
+            setTimeout(scrollToBottom, 100);
+          }
+        } catch (err) {
+          console.warn('Failed to load history', err);
+        }
+      }
+
+      // Safe event bindings
+      if (userInput) {
+        userInput.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            // mark as explicit trigger
+            window._allowSend = true;
+            sendMessage();
+          }
+        });
+      } else {
+        console.warn('user-input element not found');
+      }
+
+      if (viewToggleButton) {
+        viewToggleButton.addEventListener('click', toggleView);
+      }
+
+      // Three-dots dropdown menu
+      const moreMenuButton = document.getElementById('more-menu-button');
+      const moreMenu = document.getElementById('more-menu');
+      const restartBtn = document.getElementById('restart-conversation');
+
+      function closeMoreMenu() {
+        if (moreMenu) moreMenu.classList.add('hidden');
+        if (moreMenuButton) moreMenuButton.setAttribute('aria-expanded', 'false');
+      }
+
+      if (moreMenuButton && moreMenu) {
+        moreMenuButton.addEventListener('click', (e) => {
+          e.stopPropagation();
+          moreMenu.classList.toggle('hidden');
+          moreMenuButton.setAttribute('aria-expanded', moreMenu.classList.contains('hidden') ? 'false' : 'true');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!moreMenu.contains(e.target) && e.target !== moreMenuButton) {
+            closeMoreMenu();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeMoreMenu();
+        });
+      }
+
+      if (restartBtn) {
+        restartBtn.addEventListener('click', async () => {
+          try {
+            // New session id so backend history appears cleared
+            const newId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'hutech_' + Math.random().toString(36).slice(2, 10);
+            try { localStorage.setItem('hutech_user_id', newId); } catch (_) {}
+            userId = newId;
+          } catch (_) { /* ignore */ }
+
+          if (chatHistory) {
+            chatHistory.innerHTML = '';
+            appendAIMessage('Conversation restarted. How can I assist you today?');
+          }
+
+          closeMoreMenu();
+          setTimeout(scrollToBottom, 50);
+        });
+      }
+
+      // Initial load
+      window.addEventListener('load', () => {
+        try { loadHistory(); } catch (e) { /* ignore */ }
+        try {
+          // If static welcome message exists in HTML, append a welcome gif to it
+          try {
+            const hasStaticWelcome = Array.from(document.querySelectorAll('[data-testid="ai-message"], #chat-history .bg-blue-100')).some(el => {
+              return /Hello! I'm your Visa AI Agent|Conversation restarted/i.test(el.textContent || '');
+            });
+            if (hasStaticWelcome) {
+              appendWelcomeGif();
+            }
+          } catch (_) { /* ignore */ }
+        } catch (e) { /* ignore */ }
+      });
+    })();
+  </script>
+</body>
+
+</html>
